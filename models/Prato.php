@@ -6,18 +6,23 @@ class Prato{
     private string $nomePrato;
     private string $descricao;
     private float $preco;
-    private string $tabela = "pratos";
+    
+    
 
+    //Construtor
     public function __construct(int $id,
         string $nomePrato,
         string $descricao,
-        float $preco
+        float $preco,
+
         ) {
         $this->idPrato = $id;
         $this->nomePrato = $nomePrato;
         $this->descricao = $descricao;
         $this->preco = $preco;
-    }
+
+        
+        }
     public function getNomePrato(): string
     {
         return $this->nomePrato;
@@ -34,4 +39,4 @@ class Prato{
     {
         return "R$ " . number_format($this->preco, 2, ',', '.');
     }
-}aaaa
+}
