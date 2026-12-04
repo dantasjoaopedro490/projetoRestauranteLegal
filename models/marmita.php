@@ -1,84 +1,118 @@
 <?php
+
 namespace RestauranteLegal\Models;
- 
+
 use Exception;
- 
-class Marmita {
+
+class Marmita
+{
+
     private int $idMarmita;
-    private string $nomeMarmita;
-    private string $descricao;
-    private float $preco;
-    private string $tabela = "Marmita";
- 
-    public function __construct(int $idMarmita, string $nomeMarmita, string $descricao, float $preco) {
+    private string $pratoMarmita;
+    private float $precoMarmita;
+    private string $validadeMarmita;
+    private string $tabela = "marmitas";
+
+    // Construtor
+    public function __construct(
+        int $idMarmita,
+        string $pratoMarmita,
+        float $precoMarmita,
+        string $validadeMarmita
+    ) {
+
         $this->setIdMarmita($idMarmita);
-        $this->setNomeMarmita($nomeMarmita);
-        $this->setDescricao($descricao);
-        $this->setPreco($preco);
+        $this->setPratoMarmita($pratoMarmita);
+        $this->setPrecoMarmita($precoMarmita);
+        $this->setValidadeMarmita($validadeMarmita);
+
     }
 
-    public function setIdMarmita(int $idMarmita): void {
-        $this->idMarmita = $idMarmita;
-    }
+    // Getters
 
-    public function setNomeMarmita(string $nomeMarmita): void {
-
-        if (trim($nomeMarmita) === "") {
-        throw new Exception("O nome da marmita não pode ser vazio.");
-        } else if (strlen($nomeMarmita) < 3) {
-        throw new Exception("O nome da marmita deve ter ao menos 3 caracteres.");
-        }
-        $this->nomeMarmita = $nomeMarmita;
-    }
-
-    public function setDescricao(string $descricao): void {
-        $this->descricao = $descricao;
-    }
-
-    public function setPreco($preco): void {
-
-        if (!is_numeric($preco)) {
-            throw new Exception("O preço deve ser um valor numérico válido. Textos não são permitidos.");
-        }
-
-
-        if ($preco < 0) {
-            throw new Exception("O preço da marmita não pode ser menor do que zero.");
-        }
-        $this->preco = (float) $preco;
-    }
-
-
-    public function aplicarDesconto(float $porcentagemDesconto): void {
-        if ($porcentagemDesconto < 0 || $porcentagemDesconto > 100) {
-        throw new Exception("O valor do desconto deve ser entre 0 e 100 porcento.");
-        }
-        $desconto = ($this->preco * $porcentagemDesconto) / 100;
-        $this->preco -= $desconto;
-    }
- 
-    //Getters
-    public function getIdMarmita(): int {
+    public function getIdMarmita(): int
+    {
         return $this->idMarmita;
     }
- 
-    public function getNomeMarmita(): string {
-        return $this->nomeMarmita;
+
+    public function getPratoMarmita(): string
+    {
+        return $this->pratoMarmita;
     }
- 
-    public function getDescricao(): string {
-        return $this->descricao;
+
+    public function getPrecoMarmita(): float
+    {
+        return $this->precoMarmita;
     }
- 
-    public function getPrecoFormatado(): string {
-        return "R$ " . number_format($this->preco, 2);
+
+    public function getValidadeMarmita(): string
+    {
+        return $this->validadeMarmita;
     }
- 
-    public function getMarmitaHTML(): string {
-        return "======MARMITA FEITA====== <br>
-                id: " . $this->getIdMarmita() . " <br>
-                Nome da Marmita: " . $this->getNomeMarmita() . " <br>
-                Descrição: " . $this->getDescricao() . " <br>
-                Preço: " . $this->getPrecoFormatado() . " <br><br>";
+
+    public function getPrecoFormatado(): string
+    {
+        return "R$ " . number_format($this->precoMarmita, 2, ',', '.');
     }
+
+    // Setters
+
+    public function setIdMarmita(int $pIdMarmita): void
+    {
+        $this->idMarmita = $pIdMarmita;
+    }
+
+    public function setPratoMarmita(string $pPratoMarmita): void
+    {
+
+        if ($pPratoMarmita == "") {
+            throw new Exception("O prato da marmita precisa ser preenchido");
+        } else if (strlen($pPratoMarmita) < 3) {
+            throw new Exception("O prato precisa ter ao menos 3 caracteres");
+        }
+
+        $this->pratoMarmita = $pPratoMarmita;
+    }
+
+    public function setPrecoMarmita(float $pPrecoMarmita): void
+    {
+
+        if ($pPrecoMarmita <= 0) {
+            throw new Exception("O preço deve ser maior que zero");
+        }
+
+        $this->precoMarmita = $pPrecoMarmita;
+    }
+
+    public function setValidadeMarmita(string $pValidadeMarmita): void
+    {
+
+        $this->validadeMarmita = $pValidadeMarmita;
+    }
+
+    // Aplicar desconto em porcentagem
+
+    public function aplicarDesconto(float $valorDesconto): void
+    {
+
+        if ($valorDesconto < 0 || $valorDesconto > 100) {
+            throw new Exception("O desconto deve estar entre 0 e 100%");
+        }
+
+        $this->precoMarmita = $this->precoMarmita - ($this->precoMarmita * $valorDesconto / 100);
+
+    }
+
+    // Método HTML
+
+    public function getMarmitaHTML(): string
+    {
+
+        return "Id: " . $this->getIdMarmita() . "<br>
+        Prato: " . $this->getPratoMarmita() . "<br>
+        Preço: " . $this->getPrecoFormatado() . "<br>
+        Validade: " . $this->getValidadeMarmita();
+
+    }
+
 }

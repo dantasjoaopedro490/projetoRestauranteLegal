@@ -1,67 +1,54 @@
 <?php
-// localhost/restaurantelegal/api/prato/getall.php
- 
+
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+use PDO;
+use PDOException;
+use Throwable;
+
+use RestauranteLegal\Config\Database;
+use RestauranteLegal\DAO\PratoDAO;
+use RestauranteLegal\DAO\BebidaDAO;
+
 // Headers obrigatórios
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
- 
-// Incluir arquivos de banco de dados e modelo
-require_once '../../Config/Database.php';
-require_once '../../DAO/PratoDAO.php';
- 
-use RestauranteLegal\Config\Database;
-use RestauranteLegal\DAO\PratoDAO;
- 
-// Instanciar o objeto Database e obter a conexão
-$database = new Database();
-$db = $database->conectar();
- 
-// Instanciar o objeto Pizza
-$pratoDAO = new PratoDAO($db);
- 
+
+require_once __DIR__ . '/../../Config/Database.php';
+require_once __DIR__ . '/../../DAO/PratoDAO.php';
+require_once __DIR__ . '/../../DAO/BebidaDAO.php';
+
 try {
-    //colocar para demonstrar erro com coluna errada mas lá no método read em pizza
-    // Chamar o método getall() para buscar as pizzas
-    $stmt = $pratoDAO->getall();
-    $num = $stmt->rowCount();
- 
-    // Verificar se mais de 0 registros foram encontrados
-    if ($num > 0) {
-        // Array de pratos
-        $pratos_arr = array();
- 
-        // Percorrer o resultado da consulta
-        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            // A função extract transforma $row['nome'] em apenas $nome            
- 
-            $prato_item = array(
-                "idPrato" => $row['idPrato'],
-                "nomePrato" => $row['nomePrato'],
-                "descricao" => $row['descricao'],
-                "preco" => $row['preco']
-            );
- 
-            array_push($pratos_arr, $prato_item);
-        }
- 
-        // Definir o código de resposta como 200 OK
+    $database = new Database();
+    $db = $database->conectar();
+
+    $pratoDAO = new PratoDAO($db);
+    $bebidaDAO = new BebidaDAO($db);
+
+    $stmtPratos = $pratoDAO->getall();
+    $pratos = $stmtPratos->fetchAll(PDO::FETCH_ASSOC);
+
+    $stmtBebidas = $bebidaDAO->getall();
+    $bebidas = $stmtBebidas->fetchAll(PDO::FETCH_ASSOC);
+
+    if (count($pratos) > 0 || count($bebidas) > 0) {
         http_response_code(200);
- 
-        // Mostrar os dados das pizzas em formato JSON
-        echo json_encode($pratos_arr);
+        echo json_encode([
+            "pratos" => $pratos,
+            "bebidas" => $bebidas
+        ], JSON_UNESCAPED_UNICODE);
     } else {
-        // Se nenhuma pizza for encontrada, definir o código de resposta como 404 Not Found
         http_response_code(404);
- 
-        // Informar ao usuário que nenhuma pizza foi encontrada
-        echo json_encode(
-            array("Mensagem" => "Nenhuma prato encontrado.")
-        );
+        echo json_encode(["Mensagem" => "Nenhum prato ou bebida encontrado."], JSON_UNESCAPED_UNICODE);
     }
+
 } catch (PDOException $e) {
-    echo json_encode(array("Erro de Banco de Dados: " => $e->getMessage()));
+    http_response_code(500);
+    echo json_encode(["Erro de Banco de Dados" => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+
 } catch (Throwable $e) {
-    echo json_encode(array("Erro: " => $e->getMessage()));
+    http_response_code(500);
+    echo json_encode(["Erro" => $e->getMessage()], JSON_UNESCAPED_UNICODE);
 }
- 
- 
